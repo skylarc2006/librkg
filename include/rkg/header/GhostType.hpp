@@ -1,6 +1,12 @@
 #ifndef RKG_GHOST_TYPE_HPP
 #define RKG_GHOST_TYPE_HPP
 
+#include <cstdint>
+#include <optional>
+#include <ostream>
+#include <string>
+#include <variant>
+
 namespace rkg::header {
 
 enum class GhostType {
@@ -44,6 +50,68 @@ enum class GhostType {
     ExpertStaff = 0x26,
 };
 
+enum class GhostTypeError {
+    NonexistentGhostType,
+};
+
+[[nodiscard]] constexpr std::uint8_t toByte(const GhostType ghostType) {
+    return static_cast<std::uint8_t>(ghostType);
 }
+
+/// @brief Converts a raw ghost type byte (0x01-0x26) into a GhostType.
+[[nodiscard]] constexpr std::variant<GhostType, GhostTypeError> ghostTypeFromByte(
+        const std::uint8_t byte) {
+    if (byte < static_cast<std::uint8_t>(GhostType::PlayerBest) ||
+            byte > static_cast<std::uint8_t>(GhostType::ExpertStaff)) {
+        return GhostTypeError::NonexistentGhostType;
+    }
+    return static_cast<GhostType>(byte);
+}
+
+/// @brief Returns the friend ghost of the given number (1-30), if it is in range.
+[[nodiscard]] constexpr std::optional<GhostType> friendGhostType(const std::uint8_t number) {
+    if (number < 1 || number > 30) {
+        return std::nullopt;
+    }
+    return static_cast<GhostType>(static_cast<std::uint8_t>(GhostType::Friend1) + number - 1);
+}
+
+/// @brief Returns the friend number (1-30) of the given ghost type, if it is a friend ghost.
+[[nodiscard]] constexpr std::optional<std::uint8_t> friendNumber(const GhostType ghostType) {
+    const std::uint8_t byte{toByte(ghostType)};
+    if (byte < toByte(GhostType::Friend1) || byte > toByte(GhostType::Friend30)) {
+        return std::nullopt;
+    }
+    return static_cast<std::uint8_t>(byte - toByte(GhostType::Friend1) + 1);
+}
+
+[[nodiscard]] inline std::string toString(const GhostType ghostType) {
+    switch (ghostType) {
+    case GhostType::PlayerBest:
+        return "Player's best time";
+    case GhostType::WorldRecord:
+        return "World record ghost";
+    case GhostType::ContinentalRecord:
+        return "Continental record ghost";
+    case GhostType::Rival:
+        return "Rival ghost";
+    case GhostType::Special:
+        return "Special ghost";
+    case GhostType::GhostRace:
+        return "Ghost Race ghost";
+    case GhostType::NormalStaff:
+        return "Normal staff ghost";
+    case GhostType::ExpertStaff:
+        return "Expert staff ghost";
+    default:
+        return "Friend ghost #" + std::to_string(*friendNumber(ghostType));
+    }
+}
+
+inline std::ostream &operator<<(std::ostream &out, const GhostType ghostType) {
+    return out << toString(ghostType);
+}
+
+} // namespace rkg::header
 
 #endif // RKG_GHOST_TYPE_HPP

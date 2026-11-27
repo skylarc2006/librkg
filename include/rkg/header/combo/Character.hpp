@@ -1,5 +1,11 @@
 #ifndef RKG_CHARACTER_HPP
 #define RKG_CHARACTER_HPP
+
+#include <cstdint>
+#include <ostream>
+#include <string_view>
+#include <variant>
+
 namespace rkg::header::combo {
 
 enum class Character {
@@ -52,6 +58,148 @@ enum class Character {
     MenuDaisy = 0x2E,
     MenuRosalina = 0x2F,
 };
+
+enum class CharacterError {
+    NonexistentCharacterId,
+};
+
+[[nodiscard]] constexpr std::uint8_t toByte(const Character character) {
+    return static_cast<std::uint8_t>(character);
+}
+
+/// @brief Converts a raw character ID (0x00-0x2F) into a Character.
+[[nodiscard]] constexpr std::variant<Character, CharacterError> characterFromByte(
+        const std::uint8_t byte) {
+    if (byte > toByte(Character::MenuRosalina)) {
+        return CharacterError::NonexistentCharacterId;
+    }
+    return static_cast<Character>(byte);
+}
+
+/// @brief Returns whether the character cannot legitimately appear in a ghost file.
+///
+/// The impossible characters are the Mii Outfit C variants, generic Mii variants (SmallMii,
+/// MediumMii, LargeMii), and the menu-only versions of Peach, Daisy, and Rosalina.
+[[nodiscard]] constexpr bool isImpossible(const Character character) {
+    std::uint8_t characterByte{toByte(character)};
+    if (characterByte >= toByte(Character::MediumMii) ||
+            characterByte == toByte(Character::SmallMiiOutfitCMale) ||
+            characterByte == toByte(Character::SmallMiiOutfitCFemale) ||
+            characterByte == toByte(Character::MediumMiiOutfitCMale) ||
+            characterByte == toByte(Character::MediumMiiOutfitCFemale) ||
+            characterByte == toByte(Character::LargeMiiOutfitCMale) ||
+            characterByte == toByte(Character::LargeMiiOutfitCFemale)) {
+        return true;
+    } else {
+        return false;
+    }
+}
+
+[[nodiscard]] constexpr std::string_view toString(const Character character) {
+    switch (character) {
+    case Character::Mario:
+        return "Mario";
+    case Character::BabyPeach:
+        return "Baby Peach";
+    case Character::Waluigi:
+        return "Waluigi";
+    case Character::Bowser:
+        return "Bowser";
+    case Character::BabyDaisy:
+        return "Baby Daisy";
+    case Character::DryBones:
+        return "Dry Bones";
+    case Character::BabyMario:
+        return "Baby Mario";
+    case Character::Luigi:
+        return "Luigi";
+    case Character::Toad:
+        return "Toad";
+    case Character::DonkeyKong:
+        return "Donkey Kong";
+    case Character::Yoshi:
+        return "Yoshi";
+    case Character::Wario:
+        return "Wario";
+    case Character::BabyLuigi:
+        return "Baby Luigi";
+    case Character::Toadette:
+        return "Toadette";
+    case Character::KoopaTroopa:
+        return "Koopa Troopa";
+    case Character::Daisy:
+        return "Daisy";
+    case Character::Peach:
+        return "Peach";
+    case Character::Birdo:
+        return "Birdo";
+    case Character::DiddyKong:
+        return "Diddy Kong";
+    case Character::KingBoo:
+        return "King Boo";
+    case Character::BowserJr:
+        return "Bowser Jr.";
+    case Character::DryBowser:
+        return "Dry Bowser";
+    case Character::FunkyKong:
+        return "Funky Kong";
+    case Character::Rosalina:
+        return "Rosalina";
+    case Character::SmallMiiOutfitAMale:
+        return "Small Mii Outfit A (Male)";
+    case Character::SmallMiiOutfitAFemale:
+        return "Small Mii Outfit A (Female)";
+    case Character::SmallMiiOutfitBMale:
+        return "Small Mii Outfit B (Male)";
+    case Character::SmallMiiOutfitBFemale:
+        return "Small Mii Outfit B (Female)";
+    case Character::SmallMiiOutfitCMale:
+        return "Small Mii Outfit C (Male)";
+    case Character::SmallMiiOutfitCFemale:
+        return "Small Mii Outfit C (Female)";
+    case Character::MediumMiiOutfitAMale:
+        return "Medium Mii Outfit A (Male)";
+    case Character::MediumMiiOutfitAFemale:
+        return "Medium Mii Outfit A (Female)";
+    case Character::MediumMiiOutfitBMale:
+        return "Medium Mii Outfit B (Male)";
+    case Character::MediumMiiOutfitBFemale:
+        return "Medium Mii Outfit B (Female)";
+    case Character::MediumMiiOutfitCMale:
+        return "Medium Mii Outfit C (Male)";
+    case Character::MediumMiiOutfitCFemale:
+        return "Medium Mii Outfit C (Female)";
+    case Character::LargeMiiOutfitAMale:
+        return "Large Mii Outfit A (Male)";
+    case Character::LargeMiiOutfitAFemale:
+        return "Large Mii Outfit A (Female)";
+    case Character::LargeMiiOutfitBMale:
+        return "Large Mii Outfit B (Male)";
+    case Character::LargeMiiOutfitBFemale:
+        return "Large Mii Outfit B (Female)";
+    case Character::LargeMiiOutfitCMale:
+        return "Large Mii Outfit C (Male)";
+    case Character::LargeMiiOutfitCFemale:
+        return "Large Mii Outfit C (Female)";
+    case Character::MediumMii:
+        return "Medium Mii";
+    case Character::SmallMii:
+        return "Small Mii";
+    case Character::LargeMii:
+        return "Large Mii";
+    case Character::MenuPeach:
+        return "Peach (Menu)";
+    case Character::MenuDaisy:
+        return "Daisy (Menu)";
+    case Character::MenuRosalina:
+        return "Rosalina (Menu)";
+    }
+    return "";
+}
+
+inline std::ostream &operator<<(std::ostream &out, const Character character) {
+    return out << toString(character);
+}
 
 } // namespace rkg::header::combo
 

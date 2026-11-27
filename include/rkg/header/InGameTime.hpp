@@ -1,9 +1,12 @@
 #ifndef RKG_IN_GAME_TIME_HPP
 #define RKG_IN_GAME_TIME_HPP
 
+#include <array>
 #include <cstdint>
 #include <iomanip>
 #include <ostream>
+#include <rkg/ByteSpan.hpp>
+#include <rkg/detail/ByteHandler.hpp>
 #include <tuple>
 #include <variant>
 
@@ -30,8 +33,7 @@ private:
     std::uint16_t m_seconds{};
     std::uint16_t m_milliseconds{};
 
-    constexpr InGameTime(std::uint16_t minutes, std::uint16_t seconds,
-            std::uint16_t milliseconds);
+    constexpr InGameTime(std::uint16_t minutes, std::uint16_t seconds, std::uint16_t milliseconds);
 
     struct Timer {
         std::uint16_t minutes;
@@ -49,10 +51,25 @@ private:
     }
 
 public:
+    /// @brief Constructs a time of 0m 0s 000ms.
+    constexpr InGameTime() = default;
+
     [[nodiscard]] static constexpr std::variant<InGameTime, Error> create(std::uint16_t minutes,
             std::uint16_t seconds, std::uint16_t milliseconds);
     [[nodiscard]] static constexpr std::variant<InGameTime, Error> createFromTotalMilliseconds(
             std::uint32_t totalMilliseconds);
+
+    /// @brief Reads a time from 3 packed bytes, where minutes occupy 7 bits, seconds 7 bits, and
+    /// milliseconds 10 bits:
+    /// ```text
+    /// Byte 1: MMMMMMMS
+    /// Byte 2: SSSSSSCC
+    /// Byte 3: CCCCCCCC
+    /// ```
+    [[nodiscard]] static constexpr InGameTime fromBytes(ByteSpan bytes);
+
+    /// @brief Returns the time packed into 3 bytes; see fromBytes().
+    [[nodiscard]] constexpr std::array<std::uint8_t, 3> toBytes() const;
 
     [[nodiscard]] constexpr std::uint32_t totalMilliseconds() const;
 
@@ -116,6 +133,24 @@ constexpr std::variant<InGameTime, InGameTime::Error> InGameTime::createFromTota
     return InGameTime{minutes, seconds, milliseconds};
 }
 
+constexpr InGameTime InGameTime::fromBytes(const ByteSpan bytes) {
+    auto handler{detail::ByteHandler::fromBytes(bytes.first(3))};
+
+    handler.shiftRight(1);
+    const std::uint8_t minutes{handler.copyByte(0)};
+    const auto seconds{static_cast<std::uint8_t>(handler.copyByte(1) >> 1)};
+    handler.shiftLeft(9);
+    const auto milliseconds{static_cast<std::uint16_t>(handler.copyWord(0) & 0x3FF)};
+
+    return InGameTime{minutes, seconds, milliseconds};
+}
+
+constexpr std::array<std::uint8_t, 3> InGameTime::toBytes() const {
+    return {static_cast<std::uint8_t>((m_minutes << 1) | (m_seconds >> 6)),
+            static_cast<std::uint8_t>(((m_seconds & 0x3F) << 2) | (m_milliseconds >> 8)),
+            static_cast<std::uint8_t>(m_milliseconds & 0xFF)};
+}
+
 constexpr std::variant<std::monostate, InGameTime::Error> InGameTime::setMinutes(
         const std::uint16_t minutes) {
     if (minutes > kMaxMinutes) {
@@ -160,7 +195,8 @@ constexpr InGameTime &InGameTime::operator-=(const InGameTime &other) {
     const std::uint32_t total{totalMilliseconds() > other.totalMilliseconds() ?
                     totalMilliseconds() - other.totalMilliseconds() :
                     0U};
-    const auto [minutes, seconds, milliseconds]{totalMillisecondsToTimer(total)};
+    const auto [minutes, seconds, milliseconds]{totalMillisecondsToTimer(
+            total > kMaxTotalMilliseconds ? kMaxTotalMilliseconds : total)};
     m_minutes = minutes;
     m_seconds = seconds;
     m_milliseconds = milliseconds;
@@ -174,8 +210,7 @@ constexpr InGameTime InGameTime::operator+(const InGameTime &other) const {
     return result;
 }
 
-/// @brief Subtracts two InGameTime objects, clamping time to 0m 0s 000ms if the result exceeds
-/// that.
+/// @brief Subtracts two InGameTime objects, clamping time to 0m 0s 000ms if the result is negative.
 constexpr InGameTime InGameTime::operator-(const InGameTime &other) const {
     InGameTime result{*this};
     result -= other;

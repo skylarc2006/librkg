@@ -1,12 +1,19 @@
 #include "test_combo.hpp"
 #include "test_date.hpp"
 #include "test_in_game_time.hpp"
-#include "test_slot_id.hpp"
+#include "test_header_enums.hpp"
+#include <iostream>
 
 int main() {
     testInGameTime();
-    testSlotId();
+    std::cout << "InGameTime tests passed.\n";
+    testHeaderEnums();
+    std::cout << "Header enum tests passed.\n";
     testCombo();
+    std::cout << "Combo tests passed.\n";
     testDate();
+    std::cout << "Date tests passed.\n";
+
+    std::cout << "All tests passed.\n";
     return 0;
 }

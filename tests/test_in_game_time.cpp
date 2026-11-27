@@ -1,6 +1,6 @@
 #include "test_in_game_time.hpp"
 #include <cassert>
-#include <iostream>
+#include <sstream>
 #include <rkg/header/InGameTime.hpp>
 #include <variant>
 
@@ -113,7 +113,9 @@ static void testInvalidCreateFromTotalMilliseconds() {
 
 static void testPrintInGameTime() {
     constexpr InGameTime time1{std::get<InGameTime>(InGameTime::create(1, 44, 497))};
-    std::cout << "Expected: 01:44.497   Result: " << time1 << '\n';
+    std::ostringstream sstream{};
+    sstream << time1;
+    assert(sstream.str() == "01:44.497");
 }
 
 static void testComparingInGameTime() {
@@ -132,6 +134,64 @@ static void testComparingInGameTime() {
     assert(time2 >= time4);
 }
 
+static void testStorableBounds() {
+    assert(std::holds_alternative<InGameTime>(InGameTime::create(99, 59, 999)));
+    assert(std::get<InGameTime::Error>(InGameTime::create(102, 0, 0)) ==
+            InGameTime::Error::MinutesInvalid);
+    assert(std::get<InGameTime::Error>(InGameTime::create(0, 63, 0)) ==
+            InGameTime::Error::SecondsInvalid);
+    assert(std::get<InGameTime::Error>(InGameTime::create(0, 0, 1011)) ==
+            InGameTime::Error::MillisecondsInvalid);
+}
+
+static void testAdditionCarry() {
+    const auto noCarry{std::get<InGameTime>(InGameTime::create(0, 25, 540)) +
+            std::get<InGameTime>(InGameTime::create(0, 19, 127))};
+    assert(noCarry.minutes() == 0);
+    assert(noCarry.seconds() == 44);
+    assert(noCarry.milliseconds() == 667);
+
+    const auto carry{std::get<InGameTime>(InGameTime::create(0, 59, 600)) +
+            std::get<InGameTime>(InGameTime::create(0, 0, 500))};
+    assert(carry.minutes() == 1);
+    assert(carry.seconds() == 0);
+    assert(carry.milliseconds() == 100);
+
+    // 25540 + 19127 + 19237 = 63904 ms = 1:03.904
+    InGameTime total{};
+    for (const InGameTime &lap : {std::get<InGameTime>(InGameTime::create(0, 25, 540)),
+                 std::get<InGameTime>(InGameTime::create(0, 19, 127)),
+                 std::get<InGameTime>(InGameTime::create(0, 19, 237))}) {
+        total += lap;
+    }
+    assert(total.totalMilliseconds() == 63904);
+}
+
+static void testMilliseconds() {
+    assert(std::get<InGameTime>(InGameTime::create(1, 3, 904)).totalMilliseconds() == 63904);
+    assert(std::get<InGameTime>(InGameTime::create(0, 0, 0)).totalMilliseconds() == 0);
+
+    const auto original{std::get<InGameTime>(InGameTime::create(1, 23, 456))};
+    const auto reconstructed{std::get<InGameTime>(
+            InGameTime::createFromTotalMilliseconds(original.totalMilliseconds()))};
+    assert(reconstructed.minutes() == 1);
+    assert(reconstructed.seconds() == 23);
+    assert(reconstructed.milliseconds() == 456);
+}
+
+static void testRawBytes() {
+    const auto original{std::get<InGameTime>(InGameTime::create(1, 23, 456))};
+    const auto bytes{original.toBytes()};
+    // minutes(7) + seconds(7) + ms(10) = 24 bits = 3 bytes
+    const auto minutes{bytes[0] >> 1};
+    const auto seconds{((bytes[0] & 0x01) << 6) | (bytes[1] >> 2)};
+    const auto milliseconds{((bytes[1] & 0x03) << 8) | bytes[2]};
+    assert(minutes == 1);
+    assert(seconds == 23);
+    assert(milliseconds == 456);
+    assert(InGameTime::fromBytes(bytes) == original);
+}
+
 void testInGameTime() {
     testInvalidMinutesCreate();
     testInvalidSecondsCreate();
@@ -148,4 +208,8 @@ void testInGameTime() {
     testInvalidCreateFromTotalMilliseconds();
     testPrintInGameTime();
     testComparingInGameTime();
+    testStorableBounds();
+    testAdditionCarry();
+    testMilliseconds();
+    testRawBytes();
 }
