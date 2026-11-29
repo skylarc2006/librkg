@@ -1,7 +1,7 @@
 #include "test_in_game_time.hpp"
 #include <cassert>
-#include <sstream>
 #include <rkg/header/InGameTime.hpp>
+#include <sstream>
 #include <variant>
 
 using namespace rkg::header;

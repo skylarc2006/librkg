@@ -4,13 +4,13 @@
 #include <array>
 #include <cstdint>
 #include <ostream>
-#include <string>
 #include <rkg/ByteSpan.hpp>
 #include <rkg/detail/ByteHandler.hpp>
 #include <rkg/header/combo/Character.hpp>
 #include <rkg/header/combo/Transmission.hpp>
 #include <rkg/header/combo/Vehicle.hpp>
 #include <rkg/header/combo/WeightClass.hpp>
+#include <string>
 #include <variant>
 
 namespace rkg::header::combo {
@@ -115,7 +115,8 @@ constexpr std::array<std::uint8_t, 2> Combo::toBytes() const {
 }
 
 std::string Combo::toString() const {
-    return std::string{combo::toString(m_character)}.append(" on ").append(combo::toString(m_vehicle));
+    return std::string{combo::toString(m_character)}.append(" on ").append(
+            combo::toString(m_vehicle));
 }
 
 /// @brief Formats Combo object as '{character} on {vehicle}'.
