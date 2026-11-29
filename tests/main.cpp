@@ -2,6 +2,7 @@
 #include "test_date.hpp"
 #include "test_in_game_time.hpp"
 #include "test_header_enums.hpp"
+#include "test_location.hpp"
 #include <iostream>
 
 int main() {
@@ -13,6 +14,8 @@ int main() {
     std::cout << "Combo tests passed.\n";
     testDate();
     std::cout << "Date tests passed.\n";
+    testLocation();
+    std::cout << "Location tests passed.\n";
 
     std::cout << "All tests passed.\n";
     return 0;
