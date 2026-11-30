@@ -237,8 +237,7 @@ static void testHair() {
 static void testEyebrows() {
     const auto eyebrows{std::get<Eyebrows>(
             Eyebrows::create(11, 8, 12, 3, HairColor::Gray, EyebrowType::Hairy))};
-    assert(std::get<Eyebrows>(Eyebrows::fromBytes(customMiiBytesAt(0x24))) ==
-            eyebrows);
+    assert(std::get<Eyebrows>(Eyebrows::fromBytes(customMiiBytesAt(0x24))) == eyebrows);
     assert((eyebrows.toBytes() == std::array<std::uint8_t, 4>{0x92, 0xC0, 0x90, 0x3C}));
     assert(roundTrips(eyebrows));
     assert(roundTrips(Eyebrows{}));
@@ -433,8 +432,8 @@ static void testGlasses() {
 
     for (std::uint8_t type{}; type <= 0x08; ++type) {
         for (std::uint8_t color{}; color <= 0x05; ++color) {
-            assert(roundTrips(std::get<Glasses>(Glasses::create(10, 4,
-                    *glassesTypeFromByte(type), *glassesColorFromByte(color)))));
+            assert(roundTrips(std::get<Glasses>(Glasses::create(10, 4, *glassesTypeFromByte(type),
+                    *glassesColorFromByte(color)))));
         }
     }
     assert(!glassesTypeFromByte(0x09));
@@ -444,16 +443,13 @@ static void testGlasses() {
 static void testFacialHair() {
     const auto facialHair{std::get<FacialHair>(FacialHair::create(BeardType::LionsManeLong,
             MustacheType::Horseshoe, HairColor::Walnut, 8, 16))};
-    assert(std::get<FacialHair>(FacialHair::fromBytes(customMiiBytesAt(0x32))) ==
-            facialHair);
+    assert(std::get<FacialHair>(FacialHair::fromBytes(customMiiBytesAt(0x32))) == facialHair);
     assert((facialHair.toBytes() == std::array<std::uint8_t, 2>{0xF7, 0x10}));
     assert(roundTrips(FacialHair{}));
 
-    assert(isError(FacialHair::create(BeardType::None, MustacheType::None, HairColor::Black, 9,
-                           10),
+    assert(isError(FacialHair::create(BeardType::None, MustacheType::None, HairColor::Black, 9, 10),
             FacialHair::Error::SizeInvalid));
-    assert(isError(FacialHair::create(BeardType::None, MustacheType::None, HairColor::Black, 4,
-                           17),
+    assert(isError(FacialHair::create(BeardType::None, MustacheType::None, HairColor::Black, 4, 17),
             FacialHair::Error::YInvalid));
     // Mustache size 9
     assert(isError(FacialHair::fromBytes(std::array<std::uint8_t, 2>{0x01, 0x2A}),
@@ -580,8 +576,7 @@ static void testParseMii() {
     assert(mii.eyes() ==
             std::get<Eyes>(Eyes::create(7, 7, 12, 18, EyeColor::Green, EyeType::CrowsFeet)));
     assert(mii.nose() == std::get<Nose>(Nose::create(18, 8, NoseType::Aquiline)));
-    assert(mii.lips() ==
-            std::get<Lips>(Lips::create(18, 8, LipsType::WaveAngry, LipsColor::Pink)));
+    assert(mii.lips() == std::get<Lips>(Lips::create(18, 8, LipsType::WaveAngry, LipsColor::Pink)));
     assert(mii.glasses() ==
             std::get<Glasses>(
                     Glasses::create(20, 7, GlassesType::SemiOpaqueCatEye, GlassesColor::Gray)));
@@ -595,13 +590,12 @@ static void testParseMii() {
 }
 
 static void testConstructMii() {
-    const Mii constructed{true, std::get<Birthday>(Birthday::create(3, 14)),
-            FavoriteColor::Purple, true, "Luigi", std::get<Build>(Build::create(100, 20)),
-            MiiType::Foreign, DateTime::fromUnixTimestamp(kMiiEpoch + 0x0123ABCD * 4),
-            0x89ABCDEF, Head{HeadShape::Angular, SkinTone::Honey, FaceFeatures::Freckles}, true,
-            true, Hair{HairType::Afro, HairColor::Blond, true},
-            std::get<Eyebrows>(
-                    Eyebrows::create(11, 8, 12, 3, HairColor::Gray, EyebrowType::Hairy)),
+    const Mii constructed{true, std::get<Birthday>(Birthday::create(3, 14)), FavoriteColor::Purple,
+            true, "Luigi", std::get<Build>(Build::create(100, 20)), MiiType::Foreign,
+            DateTime::fromUnixTimestamp(kMiiEpoch + 0x0123ABCD * 4), 0x89ABCDEF,
+            Head{HeadShape::Angular, SkinTone::Honey, FaceFeatures::Freckles}, true, true,
+            Hair{HairType::Afro, HairColor::Blond, true},
+            std::get<Eyebrows>(Eyebrows::create(11, 8, 12, 3, HairColor::Gray, EyebrowType::Hairy)),
             std::get<Eyes>(Eyes::create(7, 7, 12, 18, EyeColor::Green, EyeType::CrowsFeet)),
             std::get<Nose>(Nose::create(18, 8, NoseType::Aquiline)),
             std::get<Lips>(Lips::create(18, 8, LipsType::WaveAngry, LipsColor::Pink)),

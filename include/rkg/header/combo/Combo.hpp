@@ -114,7 +114,7 @@ constexpr std::array<std::uint8_t, 2> Combo::toBytes() const {
             static_cast<std::uint8_t>((characterId & 0x0F) << 4)};
 }
 
-std::string Combo::toString() const {
+inline std::string Combo::toString() const {
     return std::string{combo::toString(m_character)}.append(" on ").append(
             combo::toString(m_vehicle));
 }

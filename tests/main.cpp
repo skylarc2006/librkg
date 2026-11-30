@@ -4,6 +4,8 @@
 #include "test_in_game_time.hpp"
 #include "test_location.hpp"
 #include "test_mii.hpp"
+#include "test_crc.hpp"
+#include "test_header.hpp"
 #include <iostream>
 
 int main() {
@@ -19,6 +21,10 @@ int main() {
     std::cout << "Location tests passed.\n";
     testMii();
     std::cout << "Mii tests passed.\n";
+    testCrc();
+    std::cout << "CRC tests passed.\n";
+    testHeader();
+    std::cout << "Header tests passed.\n";
 
     std::cout << "All tests passed.\n";
     return 0;
