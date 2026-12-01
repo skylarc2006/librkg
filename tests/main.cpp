@@ -6,6 +6,7 @@
 #include "test_mii.hpp"
 #include "test_crc.hpp"
 #include "test_header.hpp"
+#include "test_input_data.hpp"
 #include <iostream>
 
 int main() {
@@ -25,6 +26,8 @@ int main() {
     std::cout << "CRC tests passed.\n";
     testHeader();
     std::cout << "Header tests passed.\n";
+    testInputData();
+    std::cout << "Input data tests passed.\n";
 
     std::cout << "All tests passed.\n";
     return 0;

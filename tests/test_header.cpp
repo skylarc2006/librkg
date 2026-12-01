@@ -1,4 +1,5 @@
 #include "test_header.hpp"
+#include "test_helpers.hpp"
 #include <cassert>
 #include <fstream>
 #include <iostream>
@@ -9,31 +10,8 @@
 using namespace rkg::header;
 using namespace rkg::header::mii;
 
-/// @brief Returns the path of a file in the test_ghosts directory, searching upward from the
-/// current directory so the tests can run from the repository root, build/, or test_ghosts/
-static std::filesystem::path ghostPath(const std::string &name) {
-    static const std::filesystem::path ghostsDirectory{[] {
-        std::filesystem::path directory{std::filesystem::current_path()};
-        while (true) {
-            if (std::filesystem::is_directory(directory / "test_ghosts")) {
-                return directory / "test_ghosts";
-            }
-            if (directory == directory.parent_path()) {
-                return std::filesystem::current_path();
-            }
-            directory = directory.parent_path();
-        }
-    }()};
-    return ghostsDirectory / name;
-}
-
 static Header loadHeader(const std::string &name) {
     return std::get<Header>(Header::createFromFile(ghostPath(name)));
-}
-
-static std::vector<std::uint8_t> readBytes(const std::string &name) {
-    std::ifstream file{ghostPath(name), std::ios::binary};
-    return {std::istreambuf_iterator<char>{file}, std::istreambuf_iterator<char>{}};
 }
 
 void assertJcHeader(const Header &header) {
@@ -150,7 +128,7 @@ static void printRkgHeader() {
 }
 
 static void testNineLaps() {
-    const auto rkgData{readBytes("9laps_test.rkg")};
+    const auto rkgData{readBytes(ghostPath("9laps_test.rkg"))};
     const auto header{
             std::get<Header>(Header::createFromBytes(rkg::ByteSpan{rkgData}.first(0x88)))};
 
@@ -186,7 +164,7 @@ static void testHeaderFromFile() {
     assertJcHeader(header);
 
     // The raw data persists
-    const auto raw{readBytes("JC_LC_Compressed.rkg")};
+    const auto raw{readBytes(ghostPath("JC_LC_Compressed.rkg"))};
     const auto parsed{std::get<Header>(Header::createFromBytes(rkg::ByteSpan{raw}.first(0x88)))};
     const auto rawHeader{parsed.rawData()};
     for (std::size_t i{}; i < Header::kSize; ++i) {
@@ -253,7 +231,7 @@ static void testMii() {
     const auto mii{std::get<Mii>(Mii::createFromFile(ghostPath("4TB\xEF\x81\xA2MrBean.miigx")))};
     static_cast<void>(mii);
 
-    const auto raw{readBytes("JC_LC_Compressed.rkg")};
+    const auto raw{readBytes(ghostPath("JC_LC_Compressed.rkg"))};
     const auto rkgMii{std::get<Mii>(Mii::createFromFile(ghostPath("JC_LC_Compressed.rkg")))};
     const auto rawMii{rkgMii.rawData()};
     for (std::size_t i{}; i < Mii::kSize; ++i) {
