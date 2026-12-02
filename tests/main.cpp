@@ -1,12 +1,13 @@
 #include "test_combo.hpp"
+#include "test_crc.hpp"
 #include "test_date.hpp"
+#include "test_footer.hpp"
+#include "test_header.hpp"
 #include "test_header_enums.hpp"
 #include "test_in_game_time.hpp"
+#include "test_input_data.hpp"
 #include "test_location.hpp"
 #include "test_mii.hpp"
-#include "test_crc.hpp"
-#include "test_header.hpp"
-#include "test_input_data.hpp"
 #include <iostream>
 
 int main() {
@@ -28,6 +29,8 @@ int main() {
     std::cout << "Header tests passed.\n";
     testInputData();
     std::cout << "Input data tests passed.\n";
+    testFooter();
+    std::cout << "Footer tests passed.\n";
 
     std::cout << "All tests passed.\n";
     return 0;

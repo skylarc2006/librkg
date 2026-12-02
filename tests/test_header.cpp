@@ -282,7 +282,8 @@ void testMalformedGhosts() {
     auto header{Header::createFromFile(ghostPath("malformed_ghost_1.rkg"))};
     assert(std::holds_alternative<Header::Error>(header));
     assert(std::holds_alternative<Header::ErrorKind>(std::get<Header::Error>(header)));
-    assert(std::get<Header::ErrorKind>(std::get<Header::Error>(header)) == Header::ErrorKind::MalformedData);
+    assert(std::get<Header::ErrorKind>(std::get<Header::Error>(header)) ==
+            Header::ErrorKind::MalformedData);
 }
 
 void testHeader() {

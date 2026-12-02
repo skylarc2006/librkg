@@ -22,7 +22,6 @@ static ControllerInput makeInput(const bool accelerator, const bool brake,
             stick(7, 7), frames};
 }
 
-
 static void testStickInput() {
     const auto center{stick(7, 7)};
     assert(center.x() == 7);
@@ -220,7 +219,6 @@ static void printInputFunctions() {
     const auto inputData{std::get<InputData>(InputData::createFromBytes(
             ByteSpan{rkgData}.subspan(0x88, rkgData.size() - 0xE0 - 0x88)))};
 
-    
     std::cout << "Total frame duration: " << inputData.totalFrameDuration() << " ("
               << static_cast<float>(inputData.totalFrameDuration()) / 59.94F * 1000.0F << " ms)\n";
     const auto index{*inputData.inputIndexAtFrame(259)};

@@ -124,7 +124,6 @@ constexpr std::uint32_t divideCeil(const std::uint32_t value, const std::uint32_
     return value / divisor + (value % divisor != 0 ? 1 : 0);
 }
 
-
 template <typename Equal>
 std::uint16_t entryCount(const std::vector<ControllerInput> &inputs, Equal equal,
         const std::uint32_t maxFrames) {
