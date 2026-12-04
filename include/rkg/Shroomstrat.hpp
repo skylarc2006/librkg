@@ -5,6 +5,8 @@
 #include <cstdint>
 #include <optional>
 #include <ostream>
+#include <sstream>
+#include <string>
 #include <variant>
 #include <vector>
 
@@ -67,6 +69,9 @@ public:
         return m_lapCount;
     }
 
+    /// @brief Returns a formatted string representation of the shroomstrat (e.g. "1-1-1").
+    [[nodiscard]] std::string toString() const;
+
     /// @brief Returns the lap each mushroom was used on as bytes, where 0 means unused.
     [[nodiscard]] constexpr std::array<std::uint8_t, 3> toRawBytes() const {
         return {static_cast<std::uint8_t>(m_shroom1Usage.value_or(0)),
@@ -124,6 +129,12 @@ inline std::ostream &operator<<(std::ostream &out, const Shroomstrat &shroomstra
         out << counts[i];
     }
     return out;
+}
+
+inline std::string Shroomstrat::toString() const {
+    std::stringstream oss{};
+    oss << *this;
+    return oss.str();
 }
 
 } // namespace rkg
