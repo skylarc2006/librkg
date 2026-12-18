@@ -1,0 +1,6 @@
+#ifndef RKG_TEST_GHOST_COLLECTION_HPP
+#define RKG_TEST_GHOST_COLLECTION_HPP
+
+void testGhostCollection();
+
+#endif // RKG_TEST_GHOST_COLLECTION_HPP
